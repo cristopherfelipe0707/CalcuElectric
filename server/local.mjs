@@ -1,4 +1,5 @@
 import {migrate} from './business.js'
+import {migrateRemote} from './migrar-remoto.mjs'
 import { randomBytes, createHash, createHmac } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -9,6 +10,7 @@ import mysql from 'mysql2/promise'
 
 const qa=process.argv[2]==='--prueba'
 const prepareOnly=process.argv.includes('--migrar')
+const remote=!qa&&Boolean(process.env.DB_HOST)&&!['127.0.0.1','localhost'].includes(process.env.DB_HOST)
 const base=qa?resolve('.local/ensayo-3fn'):join(process.env.LOCALAPPDATA,'CalcuElectric')
 const data=join(base,'mysql')
 const secrets=join(base,'acceso.json')
@@ -40,7 +42,7 @@ async function available(number){
 async function ready(){
  const nonce=secret()
  try{
-  const res=await fetch('http://'+host+':'+web+'/api/local/ready/'+nonce,{signal:AbortSignal.timeout(2000),redirect:'error'})
+  const res=await fetch('http://'+host+':'+web+'/api/local/ready/'+nonce,{signal:AbortSignal.timeout(5000),redirect:'error'})
   return res.ok&&await res.text()===sign(keys.launch,nonce)
  }catch{return false}
 }
@@ -115,6 +117,7 @@ async function database(){
  root=null
 }
 async function stop(){
+ if(remote)process.exit(0)
  try{
   if(child || await ready()){
    const c=await mysql.createConnection({host,port,serverPublicKey:readFileSync(join(data,'public_key.pem'),'utf8'),user:'root',password:keys.root})
@@ -137,16 +140,25 @@ async function main(){
   if(await ready())return openApp()
   throw Error('Puerto '+web+' ocupado. Cierra el servidor anterior y vuelve a abrir el BAT.')
  }
- console.log('Iniciando MySQL en este equipo...')
- await database()
+ if(remote){
+  console.log('Conectando a MySQL remoto ('+process.env.DB_HOST+')...')
+  await migrateRemote(process.env)
+ }else{
+  console.log('Iniciando MySQL en este equipo...')
+  await database()
+ }
  if(prepareOnly)return stop()
  console.log('Preparando CalcuElectric...')
  const out=qa?'dist-ensayo':'dist-local'
  process.env.VITE_COMMERCIAL_API='true'
  if(qa)process.env.CALC_PRUEBA='1'
  run(process.execPath,['node_modules/vite/bin/vite.js','build','--outDir','.local/'+out,'--logLevel','warn'])
- Object.assign(process.env,{PORT:String(web),DB_HOST:host,DB_PORT:String(port),LOCAL_DB_KEY:readFileSync(join(data,'public_key.pem'),'utf8'),DB_USER:'calc_app',DB_PASSWORD:keys.db,DB_NAME:'calcuelectric',
-  COMMERCIAL_ADMIN_PASSWORD:keys.administrador,COMMERCIAL_TECH_PASSWORD:keys.tecnico,LOCAL_LAUNCH:keys.launch,LOCAL_DIST:resolve('.local',out)})
+ if(remote){
+  Object.assign(process.env,{PORT:String(web),LOCAL_LAUNCH:keys.launch,LOCAL_DIST:resolve('.local',out)})
+ }else{
+  Object.assign(process.env,{PORT:String(web),DB_HOST:host,DB_PORT:String(port),LOCAL_DB_KEY:readFileSync(join(data,'public_key.pem'),'utf8'),DB_USER:'calc_app',DB_PASSWORD:keys.db,DB_NAME:'calcuelectric',
+   COMMERCIAL_ADMIN_PASSWORD:keys.administrador,COMMERCIAL_TECH_PASSWORD:keys.tecnico,LOCAL_LAUNCH:keys.launch,LOCAL_DIST:resolve('.local',out)})
+ }
  await import('./index.js')
  if(!await ready())throw Error('No se pudo validar la conexión con MySQL.')
  console.log('MySQL conectado. Mantén esta ventana abierta. Para cerrar pulsa ENTER.')

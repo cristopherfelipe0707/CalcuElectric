@@ -86,8 +86,8 @@ El frontend contiene el cálculo comercial en servicios puros y probables (`pric
 ### Windows (recomendado)
 
 1. Instala Node.js 22.12 o posterior.
-2. Doble clic en `Ejecutar ObraControl Pro.bat`. Instala dependencias (`npm ci`), prepara MySQL local, migra la base y abre el navegador.
-3. Mantén abierta la consola. Pulsa Enter en ella para cerrar la app y MySQL.
+2. Doble clic en `Ejecutar ObraControl Pro.bat`. Instala dependencias (`npm ci`), prepara la base de datos (usa el MySQL remoto si `DB_HOST` está configurado en `.env`, o un MySQL local en `%LOCALAPPDATA%\CalcuElectric` en caso contrario), aplica migraciones, compila la interfaz y abre el navegador.
+3. Mantén abierta la consola. Pulsa Enter en ella para cerrar la app (y MySQL local, si aplica).
 
 El inicio automático concede administración comercial al usuario local de Windows: úsalo solo en un equipo de confianza. Más detalle en el [registro de pruebas](docs/bitacora-funcionamiento-incidencias.md).
 
