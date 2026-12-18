@@ -92,7 +92,7 @@ app.get('/api/commercial/accounts',async(req,res)=>{
 app.patch('/api/commercial/accounts',async(req,res)=>{
  if(req.role!=='administrador')return res.sendStatus(403)
  const {login,role,active}=req.body
- if(typeof login!=='string'||login===req.user||login==='administrador'||!['administrador','tecnico'].includes(role)||typeof active!=='boolean'||!/^[a-z0-9_-]+$/.test(login))return res.sendStatus(422)
+ if(typeof login!=='string'||login===req.user||login==='administrador'||!['administrador','tecnico'].includes(role)||typeof active!=='boolean'||!/^[a-z0-9._-]+$/.test(login))return res.sendStatus(422)
  await database.execute('UPDATE usuarios SET rol=?,activo=? WHERE login=?',[role,active,login])
  for(const [id,s] of sessions)if(s.login===login)sessions.delete(id)
  res.json({ok:true})
@@ -100,7 +100,7 @@ app.patch('/api/commercial/accounts',async(req,res)=>{
 app.post('/api/commercial/accounts',async(req,res)=>{
  if(req.role!=='administrador')return res.sendStatus(403)
  const {login,password,role,name}=req.body
- if(typeof login!=='string'||!/^[a-z0-9_-]{3,40}$/.test(login)||typeof password!=='string'||password.length<10||!['administrador','tecnico'].includes(role))return res.sendStatus(422)
+ if(typeof login!=='string'||!/^[a-z0-9._-]{3,40}$/.test(login)||typeof password!=='string'||password.length<10||!['administrador','tecnico'].includes(role))return res.sendStatus(422)
  const [r]=await database.execute('INSERT IGNORE INTO usuarios(login,rol,nombre,clave_hash) VALUES (?,?,?,?)',[login,role,name||login,hashPassword(password)])
  res.sendStatus(r.affectedRows?201:409)
 })

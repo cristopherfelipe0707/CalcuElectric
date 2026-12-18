@@ -5,6 +5,7 @@
 - Repositorio publicado en GitHub (rama main, etiqueta v0.1.0-beta) y README completo.
 - Soporte de MySQL remoto (Filess.io): variable DB_SSL, server/migrar-remoto.mjs y npm run db:migrate.
 - Lanzador Windows (`Ejecutar ObraControl Pro.bat` / `server/local.mjs`) actualizado para usar MySQL remoto cuando `DB_HOST` está configurado en `.env`.
+- Soporte de punto (`.`) en nombres de usuario al crear o editar cuentas desde `server/index.js`.
 - Nueva prueba de humo qa/remoto.mjs. Resultados y errores en [la bitácora](docs/bitacora-funcionamiento-incidencias.md).
 
 - La carpeta docs/ deja de versionarse (se conserva solo en local y queda en .gitignore).
