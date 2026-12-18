@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "db:migrate": "node --env-file=.env server/migrar-remoto.mjs",
+    "db:export": "node --env-file=.env server/exportar-bd.mjs",
     "start": "node --env-file-if-exists=.env server/index.js"
   },
   "workspaces": [

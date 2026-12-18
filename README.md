@@ -133,6 +133,8 @@ Copia [.env.example](.env.example). **Nunca subas `.env`** (está en `.gitignore
 | `npm run build` | Compila el frontend a `dist/` |
 | `npm run preview` | Sirve la compilación |
 | `npm start` | Inicia el servidor Express |
+| `npm run db:migrate` | Aplica las migraciones SQL a la base configurada en `.env` |
+| `npm run db:export` | Exporta estructura y datos a `.local/CalcuElectric_BD.xlsx` |
 | `npm run test --workspace frontend` | Pruebas unitarias (Vitest) |
 
 Scripts de verificación en `server/` y `qa/` (se ejecutan con `node`): `verificar-migracion.mjs`, `comprobar-respaldo.mjs`, `qa/aprobacion.mjs`, `qa/aprobacion-navegador.mjs`, `qa/portal-https.mjs`, `qa/rendimiento.mjs`.
