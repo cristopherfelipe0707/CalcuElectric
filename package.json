@@ -1,0 +1,25 @@
+{
+  "name": "obracontrol-pro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview",
+    "db:migrate": "node --env-file=.env server/migrar-remoto.mjs",
+    "start": "node --env-file-if-exists=.env server/index.js"
+  },
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0",
+    "nodemailer": "^10.6.7",
+    "pdfkit": "^0.21.0"
+  }
+}

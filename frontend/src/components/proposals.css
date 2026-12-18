@@ -1,0 +1,19 @@
+.proposal-portal {max-width: 850px; margin: 0 auto; padding: clamp(16px,4vw,44px); min-height: 100vh;}
+.proposal-panel {margin-bottom:16px; padding:16px;}
+.proposal-panel form,.proposal-portal form {display:grid; gap:12px; margin:12px 0;}
+.proposal-panel label,.proposal-portal label {display:grid; gap:6px;}
+.proposal-panel :is(input,select,textarea),.proposal-portal :is(input,select,textarea) {
+ min-width:0; max-width:100%; font:inherit; color:inherit; background:var(--surface,#171f2a);
+ border:1px solid #526575; border-radius:7px; padding:9px;
+}
+.proposal-panel input[type=checkbox],.proposal-portal input[type=checkbox] {width:20px; height:20px;}
+.proposal-panel .proposal-check,.proposal-portal .proposal-check {display:flex; align-items:center; gap:9px; margin-block:6px;}
+.proposal-fields {display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));}
+.proposal-panel fieldset {min-width:0; border:1px solid #526575; border-radius:8px;}
+.proposal-panel summary {cursor:pointer; padding:10px 0; font-weight:600;}
+.proposal-panel .btn,.proposal-portal .btn {min-height:44px; width:fit-content; margin:4px;}
+.proposal-panel a,.proposal-portal a {color:inherit; text-decoration:underline;}
+.proposal-lines {max-width:100%; overflow:auto;}
+.proposal-totals {display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:12px; padding:12px 0;}
+.proposal-totals dd {margin:3px 0; font-weight:bold;}
+.proposal-notes {white-space:pre-wrap; overflow-wrap:anywhere;}
