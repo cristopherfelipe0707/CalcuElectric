@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer'
 import PDFDocument from 'pdfkit'
 
+// Arma el PDF de la propuesta comercial para el cliente usando PDFKit
 export function proposalPdf(version) {
  return new Promise((resolve,reject) => {
   const pdf = new PDFDocument({size:'A4',margin:44})
@@ -25,10 +26,12 @@ export function proposalPdf(version) {
 }
 
 const escapeHtml = value => String(value).replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+// Define si el envio es real o simulado (cuando se corre con --prueba o sin SMTP)
 export function deliveryMode() {
  return process.env.CALC_PRUEBA === '1' || process.env.PROPOSAL_SMTP_ENABLED !== 'true'
   ? 'prueba' : 'smtp'
 }
+// Despacha el enlace y resumen por SMTP, Telegram o WhatsApp Cloud API
 export async function sendProposal(channel, person, version, url, message, attach) {
  const linkMessage = 'Hola '+person.nombre+'. '+version.empresa+' comparte '+version.propuesta+
   ' (versión '+version.numero+'). Vence '+version.vence+' UTC. '+url

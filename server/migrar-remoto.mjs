@@ -6,6 +6,7 @@ import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
 import mysql from 'mysql2/promise'
 
+// Conecta a MySQL remoto y ejecuta los scripts 001, 002 y 003 en orden
 export async function migrateRemote(env=process.env){
  const {DB_HOST,DB_PORT,DB_NAME,DB_USER,DB_PASSWORD,DB_SSL,COMMERCIAL_ADMIN_PASSWORD,COMMERCIAL_TECH_PASSWORD}=env
  for(const [name,value] of Object.entries({DB_HOST,DB_NAME,DB_USER,DB_PASSWORD,COMMERCIAL_ADMIN_PASSWORD,COMMERCIAL_TECH_PASSWORD}))

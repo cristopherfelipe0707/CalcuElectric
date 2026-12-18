@@ -8,6 +8,7 @@ import './easy.css'
 import {start} from './services/workspace.js'
 import {Access} from './components/Database.jsx'
 import {ReviewPortal} from './components/Proposals.jsx'
+// Punto de entrada: si entra por /propuesta carga el portal del cliente, si no arranca la app principal
 const root=createRoot(document.getElementById('root'))
 if(location.pathname==='/propuesta'){
  const key='calc-review:'+location.pathname

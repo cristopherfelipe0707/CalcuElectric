@@ -8,6 +8,7 @@ import {proposalRoutes,throttle} from './proposals.js'
 import {createServer} from 'node:http'
 import {publicPortal} from './public-portal.js'
 
+// Conexion a MySQL (con TLS si DB_SSL=true, para bases remotas como Filess.io)
 const app=express();
 const database=mysql.createPool({
  host:process.env.DB_HOST??'127.0.0.1',port:Number(process.env.DB_PORT??3306),
@@ -21,10 +22,12 @@ if(credentials.length!==2)throw Error('Configura COMMERCIAL_ADMIN_PASSWORD y COM
 app.use(express.json({limit:'12mb',verify:(req,_res,buffer)=>{
  if(req.url.split('?')[0]==='/api/proposal-hooks/whatsapp')req.rawHook=buffer
 }}));
+// Verificacion rapida en memoria para tokens y firmas
 function equal(a,b){
  const left=Buffer.from(a),right=Buffer.from(b);
  return left.length===right.length&&timingSafeEqual(left,right);
 }
+// Sesiones activas en memoria (duran 8 horas y se limpian cada minuto)
 const launch=process.env.LOCAL_LAUNCH;
 const sessions=new Map()
 setInterval(()=>{
@@ -35,6 +38,7 @@ function issue(login,role){
  sessions.set(token,{login,role,until:Date.now()+8*3600000})
  return token
 }
+// Inicio rapido local usado por el lanzador (.bat) para abrir sesion sin pedir clave
 if(launch){
  const sign=value=>createHmac('sha256',launch).update(value).digest('hex');
  const used=new Set();
@@ -53,6 +57,7 @@ if(launch){
    res.set('Cache-Control','no-store').json({session:issue('administrador','administrador')});
  });
 }
+// Middleware de autenticacion: valida Bearer token o Basic Auth contra MySQL
 const limitLogin=throttle(20,60000)
 app.use('/api/commercial',async(req,res,next)=>{
  const header=req.get('Authorization')??'';
@@ -81,10 +86,12 @@ app.use('/api/commercial',async(req,res,next)=>{
  req.role=account.rol
  next()
 });
+// Rutas de login, cierre de sesion, negocio y propuestas
 app.post('/api/commercial/login',(req,res)=>res.json({session:issue(req.user,req.role)}))
 app.post('/api/commercial/logout',(req,res)=>{sessions.delete(req.token);res.sendStatus(204)})
 businessRoutes(app,database)
 proposalRoutes(app,database)
+// Gestion de cuentas de usuario (solo administrador)
 app.get('/api/commercial/accounts',async(req,res)=>{
  if(req.role!=='administrador')return res.sendStatus(403)
  res.json((await database.query('SELECT login,nombre,rol,activo FROM usuarios ORDER BY login'))[0])
@@ -104,6 +111,7 @@ app.post('/api/commercial/accounts',async(req,res)=>{
  const [r]=await database.execute('INSERT IGNORE INTO usuarios(login,rol,nombre,clave_hash) VALUES (?,?,?,?)',[login,role,name||login,hashPassword(password)])
  res.sendStatus(r.affectedRows?201:409)
 })
+// Actualizar nombre o clave del usuario que inicio sesion
 app.put('/api/commercial/profile',async(req,res)=>{
  const {name,password}=req.body
  if(!name||typeof password!=='string'||password.length<10)return res.sendStatus(422)
@@ -115,6 +123,7 @@ app.get('/api/commercial/session',async(req,res)=>{
  await database.query('SELECT job_id FROM commercial_actual LIMIT 1');
  res.set('Cache-Control','no-store').json({role:req.role});
 });
+// Consulta y registro de costos reales de obras cerradas (base del comparador)
 app.get('/api/commercial/actuals',async(req,res)=>{
  const {code,mode,unit}=req.query;
  if(typeof code!=='string'||typeof unit!=='string'||!['labor','materials'].includes(mode))return res.sendStatus(400);
@@ -152,6 +161,7 @@ app.put('/api/commercial/actuals',async(req,res)=>{
  }catch(error){await conn.rollback();throw error;}
  finally{conn.release();}
 });
+// Archivos estaticos del frontend, portal publico de propuestas y manejo de errores
 app.use('/api',(_req,res)=>res.sendStatus(404));
 app.get('/propuesta',(_req,res)=>res.set({'Referrer-Policy':'no-referrer','Cache-Control':'no-store',
  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}).sendFile('index.html',{root:resolve(process.env.LOCAL_DIST||'dist')}))
@@ -161,6 +171,7 @@ app.use((error,_req,res,_next)=>{
  console.error(error.code??error.name);
  res.status(500).json({error:'Error de persistencia comercial'});
 });
+// Puerto separado solo para el portal publico detras de proxy HTTPS (Caddy)
 const publicPort=process.env.PROPOSAL_PORTAL_PORT
 if(publicPort){
  const port=Number(publicPort)

@@ -16,6 +16,7 @@ const help={
  profit:'Compare los cobros con los costos registrados. Revise aparte los gastos generales.',
  expenses:'Anote cada gasto una sola vez.'
 }
+// Barra superior y ayudas contextuales del modo guiado (paso a paso)
 export function EasyHeader({page,step,go,toggle,dark,setDark,large,setLarge,query,setQuery}){
  const [panel,set]=useState('')
  const show=id=>set(panel===id?'':id)
@@ -29,10 +30,12 @@ export function EasyHeader({page,step,go,toggle,dark,setDark,large,setLarge,quer
  {['quotes','clients','materials'].includes(page)&&<input aria-label="Buscar" placeholder="Buscar…" value={query} onChange={e=>setQuery(e.target.value)}/>}
  </div>
 }
+// Pantalla de inicio en modo guiado con accesos directos
 export function Home({go,draft}){
  return <><div className="wizard"><strong>Modo sencillo{import.meta.env.VITE_COMMERCIAL_API==='true'&&sessionStorage.getItem('calc-local')?' · MySQL':''}</strong><h1>¿Qué desea hacer hoy?</h1></div>
  <div className="tiles home">{links.map(([id,label,Icon])=><button key={id} onClick={()=>go(id)}><Icon/>{draft&&id==='cotizador'?'Continuar presupuesto':label}</button>)}</div></>
 }
+// Selector rapido de categorias para armar la cotizacion sin buscar en listas largas
 export function Categories({mode,pick}){
  const categories=[
  ['Iluminación',Lamp,/luminaria|luz|interruptor|punto/i],['Enchufes',Plug,/enchufe|punto/i],
@@ -44,6 +47,7 @@ export function Categories({mode,pick}){
  if(mode==='materials')categories.push(['Materiales',Package,true,'materials'])
  return <div className="tiles">{categories.map(([name,Icon,pattern,tab='services'])=><button key={name} onClick={()=>pick(tab,pattern)}><Icon/>{name}</button>)}</div>
 }
+// Resumen de cobros y movimientos de dinero
 export function PaymentSummary({data,go}){
  return <article className="panel"><h2>Cobros y costos por trabajo</h2>
  {data.jobs.filter(j=>['Finalizado','Pagado'].includes(j.status)).map(j=>{

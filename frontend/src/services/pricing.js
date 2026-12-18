@@ -1,3 +1,4 @@
+// Calcula subtotal, descuento acotado, neto, IVA y total de la cotizacion
 export function calculateTotals(items, discount = 0, taxRate = 0.19) {
   const subtotal = Math.round(items.reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0) * Math.max(0, Number(item.price) || 0), 0));
   const appliedDiscount = Math.min(subtotal, Math.max(0, Number(discount) || 0));
@@ -6,6 +7,7 @@ export function calculateTotals(items, discount = 0, taxRate = 0.19) {
   return { subtotal, discount: appliedDiscount, net, tax, total: net + tax };
 }
 
+// Precio de tableros mono y trifasicos (4 a 24 circuitos)
 export function boardPrice({ phase = 'mono', circuits = 4, materials = true }) {
   const count = Number(circuits);
   if (!Number.isInteger(count) || count < 4 || count > 24) return null;
@@ -18,6 +20,7 @@ export function boardPrice({ phase = 'mono', circuits = 4, materials = true }) {
   return base + (count - 4) * extra;
 }
 
+// Precio de venta segun costo y margen objetivo sobre la venta
 export function suggestedPrice(cost, targetMarginPercent) {
   const base = Math.max(0, Number(cost) || 0);
   const margin = Number(targetMarginPercent) / 100;
@@ -25,11 +28,13 @@ export function suggestedPrice(cost, targetMarginPercent) {
   return Math.ceil(base / (1 - margin));
 }
 
+// Ganancia real comparando venta neta contra costo real
 export function actualProfit(netSale, realCost) {
   return (Number(netSale) || 0) - (Number(realCost) || 0);
 }
 
 // Presentation only. The quote and commercial history keep one record per service.
+// Separa las partidas en mano de obra y materiales para mostrar el desglose
 export function quoteGroups(items, services = []) {
   const groups = ['Mano de obra', 'Materiales', 'Servicios pendientes de desglose']
     .map(title => ({ title, lines: [], total: 0 }));
@@ -72,6 +77,7 @@ export function quoteGroups(items, services = []) {
   return groups.filter(group => group.lines.length);
 }
 
+// Materiales sugeridos por defecto segun el tipo de punto electrico
 export function suggestedParts(service, catalog, mechanism='MAT-020') {
   const codes=[service.code==='ELE-002'?'MAT-029':'MAT-028',mechanism];
   return codes.map(code=>catalog.find(m=>m.code===code)).filter(Boolean).map(pointPart);
@@ -81,6 +87,7 @@ export function pointPart({code,name,price,unit}) {
   return {code,name,price:Number(price),unit,qty:1};
 }
 
+// Recalcula el precio unitario de un punto sumando mano de obra y sus materiales
 export function pricePoint(line, parts, labor=line.laborRate) {
   const cost=parts.reduce((sum,p)=>sum+p.qty*p.price,0);
   return {...line,parts,laborRate:Number(labor),cost,price:Number(labor)+cost};

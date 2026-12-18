@@ -1,5 +1,6 @@
 import { initialMaterials, initialServices } from '../data/catalog.js';
 
+// Persistencia local en el navegador (se usa cuando corre solo Vite sin API)
 const seed = {services:initialServices,materials:initialMaterials,clients:[{id:'CLI-001',name:'Constructora Los Robles',rut:'76.123.456-7',phone:'+56 9 6123 4567',email:'contacto@losrobles.cl',commune:'Ñuñoa',address:'Av. Grecia 1840'}],jobs:[],quotes:[],expenses:[],hours:[]};
 const KEY='obracontrol-demo-v1';
 export function loadData(strict=false){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');const savedMaterials=Array.isArray(saved.materials)?saved.materials.map(item=>{

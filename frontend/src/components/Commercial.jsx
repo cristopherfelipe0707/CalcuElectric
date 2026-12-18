@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {money} from '../data/catalog.js';
 import {costFields, recommend, pendingRules, defaultRules, scenarios} from '../services/commercial.js';
 
+// Etiquetas de costos y conexion automatica si viene el ticket #inicio= desde el .bat
 const labels={materials:'Materiales',labor:'Mano de obra',transport:'Transporte',extras:'Otros costos directos'};
 const zero=Object.fromEntries(costFields.map(key=>[key,0]));
 function defaults(line){
@@ -41,6 +42,7 @@ function featureFields(values,change){
  <input type="number" min="0" step={key==="meters"?"any":"1"} value={values[key]??''} onChange={e=>change(key,e.target.value===''?'':Number(e.target.value))}/>}</label>);
 }
 
+// Pantalla para registrar los costos reales ejecutados de una partida o trabajo
 export function ActualCosts({data,update,initialJob='',simple}){
  const [jobId,setJob]=useState(initialJob),[lineId,setLine]=useState(''),[fields,setFields]=useState({}),[message,setMessage]=useState('');
  const jobs=data.jobs.filter(job=>['Finalizado','Pagado'].includes(job.status));
@@ -78,6 +80,7 @@ export function ActualCosts({data,update,initialJob='',simple}){
  <p role="status">{message}</p></article>;
 }
 
+// Panel de recomendacion de precio, reglas de omision y simulador de margen en la cotizacion
 export function CommercialReview({data,quote,update,add,saveRules,simple}){
  const [id,setId]=useState(''),[settings,setSettings]=useState({margin:25,extras:0,manual:''});
  const [fields,setFields]=useState({}),[answer,setAnswer]=useState(null),[price,setPrice]=useState(''),[message,setMessage]=useState('');
@@ -124,6 +127,7 @@ export function CommercialReview({data,quote,update,add,saveRules,simple}){
  </article>;
 }
 
+// Controles para activar el modo guiado o cerrar sesion
 function CommercialAccess({simple}){
  const [user,setUser]=useState('administrador'),[password,setPassword]=useState(''),[status,setStatus]=useState('');
  const [connection,setConnection]=useState(authorization?'Comprobando conexión…':'');

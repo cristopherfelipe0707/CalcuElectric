@@ -2,6 +2,7 @@ import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypt
 import {effectiveStatus,openStatus} from './approval-rules.js'
 import {sendProposal} from './proposal-delivery.js'
 
+// Cifrado simetrico para guardar enlaces de recordatorio pendientes en la base
 function key() {
  const secret=process.env.PROPOSAL_REMINDER_KEY || process.env.LOCAL_LAUNCH
  if(!secret || secret.length<32)throw Object.assign(Error('Configura la clave de recordatorios del servidor.'),{status:422})
@@ -17,6 +18,7 @@ function decrypt(bytes) {
  reader.setAuthTag(bytes.subarray(-16))
  return Buffer.concat([reader.update(bytes.subarray(12,-16)),reader.final()]).toString()
 }
+// Programa recordatorios automaticos para responsables que aun no responden
 export async function scheduleReminders(db,body,options,recipients) {
  if(body.recordatorios!==true)return
  if(!options.channels.includes('email'))throw Object.assign(Error('Los recordatorios requieren correo autorizado.'),{status:422})
@@ -35,6 +37,7 @@ export async function scheduleReminders(db,body,options,recipients) {
    [p.id,rule,new Date(date).toISOString().slice(0,23).replace('T',' '),encrypt(p.url)])
  }
 }
+// Revisa recordatorios vencidos y dispara el envio pendiente
 export async function processReminders(pool) {
  const [pending]=await pool.query(`SELECT id FROM recordatorios_propuesta
   WHERE estado='pendiente' AND ejecutar <= UTC_TIMESTAMP(3) ORDER BY ejecutar LIMIT 20`)

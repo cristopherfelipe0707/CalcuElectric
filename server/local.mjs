@@ -8,6 +8,7 @@ import { createServer } from 'node:net'
 import { setTimeout as wait } from 'node:timers/promises'
 import mysql from 'mysql2/promise'
 
+// Configuracion de rutas, puertos y modo (local, remoto o --prueba)
 const qa=process.argv[2]==='--prueba'
 const prepareOnly=process.argv.includes('--migrar')
 const remote=!qa&&Boolean(process.env.DB_HOST)&&!['127.0.0.1','localhost'].includes(process.env.DB_HOST)
@@ -23,6 +24,7 @@ const secret=()=>randomBytes(32).toString('hex')
 const run=(exe,args)=>execFileSync(exe,args,{windowsHide:true,stdio:'inherit'})
 const sign=(key,value)=>createHmac('sha256',key).update(value).digest('hex')
 let keys,root,child
+// Descarga y descomprime MySQL portable si se usa el modo local en Windows
 function prepareBinary(){
  if(existsSync(daemon))return
  console.log('Preparando MySQL local. La primera descarga puede tardar varios minutos.')
@@ -46,12 +48,14 @@ async function ready(){
   return res.ok&&await res.text()===sign(keys.launch,nonce)
  }catch{return false}
 }
+// Abre el navegador con un enlace firmado para entrar directo como admin en el equipo local
 function openApp(){
  const expires=String(Date.now()+90000)
  const target=url+'/#inicio='+expires+'.'+sign(keys.launch,'inicio:'+expires)
  if(qa)console.log(target)
  else run('rundll32.exe',['url.dll,FileProtocolHandler',target])
 }
+// Levanta MySQL local, aplica las 3 migraciones, genera respaldo semanal y crea el usuario calc_app
 async function database(){
  prepareBinary()
  const args=['--no-defaults','--datadir='+data,'--port='+port,'--bind-address='+host,'--mysqlx=OFF','--secure-file-priv=NULL']
@@ -116,6 +120,7 @@ async function database(){
  await root.end()
  root=null
 }
+// Cierra el servidor y apaga MySQL local de forma ordenada (en remoto sale directo)
 async function stop(){
  if(remote)process.exit(0)
  try{
@@ -128,6 +133,7 @@ async function stop(){
  }catch(e){console.error('Cierre de MySQL:',e.code)}
  process.exit(0)
 }
+// Flujo principal: prepara base (remota o local), compila frontend, levanta Express y abre la app
 async function main(){
  mkdirSync(base,{recursive:true})
  if(!existsSync(secrets)){

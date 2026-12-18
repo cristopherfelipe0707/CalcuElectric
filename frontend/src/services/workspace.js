@@ -1,4 +1,5 @@
 import {loadData} from './storage.js'
+// Sincroniza el estado de la app con el backend Express/MySQL (o localStorage en modo demo)
 export const remote=import.meta.env.VITE_COMMERCIAL_API==='true'
 let version=0, last='', pending, busy=false, error='', listener=()=>{}
 export let workspace={}
@@ -7,6 +8,7 @@ function report(message){
  status=message
  listener(message)
 }
+// Arma las cabeceras con el token de sesion guardado en sessionStorage
 export function headers(){
  return {'Content-Type':'application/json',Authorization:sessionStorage.getItem('calc-local')||''}
 }
@@ -18,6 +20,7 @@ async function request(body){
  }
  return response.json()
 }
+// Carga inicial del espacio de trabajo y migracion de datos locales antiguos si hace falta
 export async function start(){
  if(!remote)return
  if(!headers().Authorization)throw Error('Ingresa con tu cuenta o abre la aplicación desde el BAT.')
@@ -49,6 +52,7 @@ export function observe(fn){
  fn(status)
  return ()=>{listener=()=>{}}
 }
+// Envia cambios al servidor en cola secuencial para evitar pisar revisiones
 export function sync(state){
  if(!remote)return
  const raw=JSON.stringify(state)
@@ -79,6 +83,7 @@ async function send(){
   report('Sin guardar · '+error)
  }finally{busy=false}
 }
+// Descarga un respaldo local en JSON del estado actual
 export function download(){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([last],{type:'application/json'}))

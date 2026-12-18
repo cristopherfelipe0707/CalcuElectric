@@ -3,6 +3,7 @@ import {headers} from '../services/workspace.js'
 import {money} from '../data/catalog.js'
 import './proposals.css'
 
+// Configuracion de estados, modos de aprobacion y canales de envio de propuestas
 const prefix='/api/commercial/proposals'
 const labels={pendiente:'Pendiente de aprobación',revision:'En revisión',parcial:'Parcialmente aprobada',aprobado:'Aprobada',
  rechazado:'Rechazada',cambios:'Modificación solicitada',vencido:'Vencida',cancelado:'Cancelada',reemplazado:'Reemplazada',orden:'Orden de trabajo creada'}
@@ -40,6 +41,7 @@ function Lines({version:v}) {
   </dl>
  </>
 }
+// Portal publico que ve el cliente en /propuesta para revisar, descargar PDF y aprobar o rechazar
 export function ReviewPortal({token}) {
  const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  const [choice,setChoice]=useState(''),[notes,setNotes]=useState(''),[confirmed,setConfirmed]=useState(false)
@@ -81,6 +83,7 @@ export function ReviewPortal({token}) {
  </main>
 }
 
+// Vista interna para enviar propuestas, generar enlaces por responsable y ver el historial de respuestas
 export function Proposals({data,admin}) {
  const [id,setId]=useState(''),[history,setHistory]=useState([]),[summary,setSummary]=useState([])
  const [smtp,setSmtp]=useState(''),[mode,setMode]=useState('individual'),[persons,setPersons]=useState([newPerson()])

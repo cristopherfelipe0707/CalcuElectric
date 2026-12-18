@@ -1,9 +1,11 @@
+// Suma de los 4 rubros de costo real y calculo de la mediana
 export const costFields=['materials','labor','transport','extras'];
 export const costTotal=parts=>costFields.reduce((sum,key)=>sum+Number(parts[key]??0),0);
 export function median(values){
  const sorted=[...values].sort((a,b)=>a-b), middle=Math.floor(sorted.length/2);
  return sorted.length%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2;
 }
+// Puntaje de parecido entre el trabajo nuevo y un antecedente pasado (0 a 100)
 const features=[['installation',15],['pipe',10],['difficulty',10],['points',10],['circuits',10],['meters',10],['quantity',20]];
 export function similarity(target,record,now=Date.now()){
  let points=0;
@@ -15,6 +17,7 @@ export function similarity(target,record,now=Date.now()){
  const age=Math.max(0,(now-Date.parse(record.date))/86400000);
  return Math.round(points+15*Math.max(0,1-age/730));
 }
+// Arma la recomendacion comercial usando la mediana de costos de trabajos parecidos
 export function recommend(target,records,{margin=.25,extras=0,manual=null,now=Date.now()}={}){
  if(!Number.isFinite(margin)||margin<0||margin>=1)throw Error('El margen debe estar entre 0 y menos de 100%.');
  if(!(target.quantity>0)||!Number.isFinite(extras)||extras<0)throw Error('Revisa la cantidad y los gastos adicionales.');
@@ -32,6 +35,7 @@ export function recommend(target,records,{margin=.25,extras=0,manual=null,now=Da
  return {source,used,median:historical?median(used.map(r=>r.unitCost)):null,cost,minimum:cost==null?null:Math.ceil(cost),unitPrice,sale,expectedMargin:cost!=null&&sale>0?(sale-cost)/sale:null};
 }
 
+// Reglas para avisar si faltan items tipicos (tableros, protecciones, puesta a tierra)
 export const defaultRules=[
  ['traslado','Traslado y combustible','*'],['apoyo','Mano de obra adicional','*'],
  ['herramientas','Arriendo de herramientas','*'],['accesorios','Accesorios EMT','emt'],
@@ -44,6 +48,7 @@ export function pendingRules(line,rules,decisions,included=[]){
  return rules.filter(r=>r.enabled&&!decisions[r.id]&&!included.includes(r.id)&&
    (r.match==='*'||r.match.split('|').some(term=>term&&description.includes(term.trim().toLowerCase()))));
 }
+// Simula escenarios de margen (-5%, objetivo y +5%)
 export function scenarios(sale,costs,changes,goal){
  return [['Base',0],['Favorable',-1],['Desfavorable',1]].map(([name,direction])=>{
    const cost=costFields.reduce((sum,key)=>sum+costs[key]*(1+direction*changes[key]/100),0);

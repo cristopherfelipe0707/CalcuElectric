@@ -1,6 +1,7 @@
 import {money} from '../data/catalog.js'
 import {pointPart} from '../services/pricing.js'
 
+// Selector para agregar un material adicional al desglose de un punto electrico
 export function AddPart({parts,catalog,change}) {
  const choices=catalog.filter(m=>!parts.some(p=>p.code===m.code))
  return <label className="part-pick">Agregar material al punto
@@ -14,6 +15,7 @@ export function AddPart({parts,catalog,change}) {
  </label>
 }
 
+// Fila editable de cada material incluido en el punto (cantidad, precio y eliminar)
 export function PartRow({part,parts,change,count=1,reference}){
  const edit=patch=>change(parts.map(p=>p.code===part.code?{...p,...patch}:p))
  const total=Number((count*part.qty).toFixed(6))

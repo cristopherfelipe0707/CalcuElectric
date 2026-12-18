@@ -14,6 +14,7 @@ const event = (db,id,type,req,person=null) => query(db,
 const utc = date => date.toISOString().slice(0,23).replace('T',' ')
 const privateFields = 'id, propuesta, numero, empresa, contacto_empresa, cliente, titulo, condiciones, plazo, subtotal, descuento, iva, total, vence, emitida, modalidad, minimo, estado'
 
+// Ejecuta operaciones de propuestas dentro de una transaccion con rollback automatico
 export async function transaction(pool, callback) {
  const db = await pool.getConnection()
  try {
@@ -26,6 +27,7 @@ export async function transaction(pool, callback) {
   throw error
  } finally {db.release()}
 }
+// Limitador de peticiones por IP para proteger webhooks y login
 export function throttle(limit, period) {
  const windows = new Map()
  const timer = setInterval(() => {
@@ -43,6 +45,7 @@ export function throttle(limit, period) {
   next()
  }
 }
+// Consultas auxiliares para leer presupuestos, versiones y responsables con sus partidas
 async function quote(db,id,req) {
  const result = await one(db,
   'SELECT p.*,c.nombre AS cliente_nombre FROM presupuestos p LEFT JOIN clientes c ON c.id=p.cliente WHERE p.id=? AND p.borrador=0 AND (p.propietario=? OR ?)',
@@ -77,6 +80,7 @@ function publicOrigin(req) {
 const reviewUrl = (origin,token) => origin+'/propuesta#'+token
 const decisions = ['aceptar','rechazar','cambios']
 const channelsAllowed = ['enlace','email','whatsapp','whatsapp_cloud','telegram']
+// Envia la propuesta por el canal elegido (correo, Telegram o WhatsApp) y registra el envio
 async function dispatch(pool,channel,person,row,url,message,attach,req) {
  const attempt=await query(pool,"INSERT INTO envios_propuesta (responsable,canal,estado) VALUES (?,?,'solicitado')",[person.id,channel])
  let outcome
@@ -89,6 +93,7 @@ async function dispatch(pool,channel,person,row,url,message,attach,req) {
  })
  return {canal:channel,estado:outcome.estado,enlace:outcome.enlace}
 }
+// Valida y arma los datos de entrada al crear o reenviar una propuesta
 function input(body) {
  const {modalidad, mínimos, responsables, canales, vence} = body ?? {}
  const date = new Date(vence)
@@ -114,6 +119,7 @@ function input(body) {
 function pdfResponse(res,buffer) {
  res.type('application/pdf').attachment('propuesta.pdf').send(buffer)
 }
+// Rutas de propuestas: webhooks, panel interno, portal publico de clientes y decisiones
 export function proposalRoutes(app,pool) {
  startReminders(pool)
  const prefix='/api/commercial/proposals'

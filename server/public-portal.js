@@ -1,3 +1,4 @@
+// Filtro para el puerto publico: deja pasar solo las rutas del portal de clientes
 const publicReads = new Set(['/propuesta','/api/proposal-review','/api/proposal-review/pdf'])
 const publicWrites = new Set(['/api/proposal-review','/api/proposal-review/view'])
 const publicAsset = /^\/assets\/[a-zA-Z0-9_-]+\.(js|css|woff2)$/

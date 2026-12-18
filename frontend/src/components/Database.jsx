@@ -1,6 +1,7 @@
 import {useState,useEffect} from 'react'
 import {createId} from '../utils/id.js'
 import {headers,observe,blocked,workspace,download} from '../services/workspace.js'
+// Formulario de inicio de sesion cuando se entra al servidor sin el .bat
 export function Access({message}){
  const [msg,setMsg]=useState(message)
  async function login(e){
@@ -16,6 +17,7 @@ export function Access({message}){
  <label>Usuario<input required name="login"/></label><label>Contraseña<input name="password" type="password" required/></label>
  <button className="btn primary">Ingresar</button><p>También puedes abrir el BAT en este equipo.</p></form>
 }
+// Vista "Mi cuenta": cambio de clave, creacion de usuarios, estado de MySQL y respaldo
 export function Database(){
  const [users,list]=useState([])
  const refresh=async()=>{if(workspace.admin){
@@ -52,6 +54,7 @@ export function Database(){
 }
 
 
+// Registro de horas trabajadas por obra
 export function Hours({data,persist}){
  function submit(e){
   e.preventDefault()

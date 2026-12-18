@@ -4,12 +4,14 @@ import {defaultRules} from '../frontend/src/services/commercial.js'
 
 import {poolValidation,toRecord} from './commercial-data.js'
 
+// Cifrado y comparacion segura de claves con scrypt
 export function hashPassword(password,salt=randomBytes(16).toString('hex')){
  return salt+'.'+scryptSync(password,salt,32).toString('hex')
 }
 export function matches(password,stored){
  return timingSafeEqual(Buffer.from(hashPassword(password,stored.split('.')[0])),Buffer.from(stored))
 }
+// Ejecuta el esquema inicial y crea los usuarios por defecto si no existen
 export async function migrate(c,sql,credentials){
  for(const statement of sql.split(';'))if(statement.trim())await c.query(statement)
  for(const [role,pass] of credentials){
@@ -21,6 +23,7 @@ const empty=v=>v===''||v==null?null:v
 const clean=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!=null))
 const key=(a,b)=>JSON.stringify([a,b])
 // SQL identifiers are fixed by the mappings below. All values use placeholders.
+// Helper generico para insertar o actualizar filas en bloque dentro de MySQL
 async function save(c,table,fields,rows,immutable=false){
  if(!rows.length)return
  const names=fields.split(' ')
@@ -44,6 +47,7 @@ async function catalog(c,d){
  await save(c,'referencias_precios','material fuente fecha precio incluye_iva',refs.map(m=>[m.code,m.hash,m.referenceDate,m.price,m.vatIncluded]))
  await save(c,'reglas','codigo etiqueta coincidencia habilitada posicion',(d.commercialRules??defaultRules).map((r,i)=>[r.id,r.label,r.match,r.enabled,i]))
 }
+// Carga todo el espacio de trabajo del usuario (preferencias, clientes, catalogo, presupuestos, obras y gastos)
 export async function readState(c,user,admin){
  const rows=async(sql,args=[])=>(await c.execute(sql,args))[0]
  const all=async(table,order='id')=>rows('SELECT * FROM '+table+' ORDER BY '+order)
@@ -101,6 +105,7 @@ export async function readState(c,user,admin){
  return {data:{clients,services,materials,quotes,jobs,expenses,hours,commercialRules},draft,settings:pref?{simple:!!pref.sencillo,large:!!pref.grande,dark:!!pref.oscuro}:undefined}
 }
 
+// Guarda un presupuesto completo con sus partidas, insumos de punto y conceptos incluidos
 async function document(c,q,id,owner,draft,d){
  await save(c,'presupuestos','id propietario cliente titulo creado estado modalidad descuento aplicar_iva notas vigencia borrador',[[id,owner,empty(q.clientId),q.title,q.createdAt,q.status,q.pricingMode,q.discount??0,!!q.tax,q.notes,q.validity??15,draft]],true)
  const details=[],parts=[],included=[]
@@ -115,6 +120,7 @@ async function document(c,q,id,owner,draft,d){
  await save(c,'insumos_punto','presupuesto linea material posicion descripcion unidad cantidad precio',parts,true)
  await save(c,'conceptos_incluidos','presupuesto linea concepto',included,true)
 }
+// Sincroniza en transaccion los cambios del frontend hacia las tablas normalizadas de MySQL
 async function write(c,body,user,admin,importing){
  const {data:d,draft,settings:s}=body
  if(!d||!s||!['clients','materials','services','quotes','jobs','expenses','hours'].every(k=>Array.isArray(d[k])))fail('Formato de datos incompleto')
@@ -193,6 +199,7 @@ async function write(c,body,user,admin,importing){
   return [h.id,h.jobId,h.date,h.hours,h.hourly]
  }))
 }
+// Endpoints REST del estado comercial (lectura, guardado e importacion)
 export function businessRoutes(app,pool){
  const path='/api/commercial/workspace'
  app.all(path,async(req,res,next)=>{

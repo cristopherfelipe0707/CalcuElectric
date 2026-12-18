@@ -14,6 +14,7 @@ const conn=await mysql.createConnection({
  ssl:DB_SSL==='true'?{minVersion:'TLSv1.2'}:undefined,decimalNumbers:true,dateStrings:true,timezone:'Z'
 })
 
+// Lee todas las tablas y columnas desde MySQL para armar las hojas del Excel
 const sheets=[]
 try{
  const [tables]=await conn.query("SHOW FULL TABLES WHERE Table_type='BASE TABLE'")
@@ -54,6 +55,7 @@ try{
 mkdirSync('.local',{recursive:true})
 const outPath=resolve('.local/CalcuElectric_BD.xlsx')
 
+// Script en Python (stdlib) que arma el archivo .xlsx sin depender de librerias externas
 const py=`
 import json, sys, zipfile
 from xml.sax.saxutils import escape
